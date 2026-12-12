@@ -36,32 +36,29 @@ top of it: its profile, the fixes this game needs, a one-command build, and the 
 
 One course, Mario Bros. Circuit, on a MacBook Neo (Apple A18 Pro, 8 GB of unified memory, macOS 27.2).
 
-**The 12 December build, one race so far: docked at 2560x1440 with 30 frames drawn a second and frame generation on,
-which it no longer ships with.**
+**The 12 December build: a locked 30 fps, docked at 2560x1440, 22 frames over 100 ms in a race, 4.19 GB peak footprint.**
 
-| | |
+| Measure | One Grand Prix race |
 |---|---:|
-| Presented frames | 38.6 a second, best window 58 |
-| Frames over 100 ms | 80 |
-| Median long frame | 76.7 ms |
-| Peak footprint | 4.29 GB |
-| Crashes | 0 |
+| Presented frames | 29.7 a second, windows 27 to 35, median 29.9 |
+| Display ticks spent holding | 11% |
+| Frames over 100 ms | 22, all of them pipeline builds on the first pass |
+| Median GPU time | 23.7 ms of a 33.33 ms slot |
+| Peak footprint | 4.19 GB, median 3.83 |
 
-Frame generation is why it does not present at 60. The half-way frame is synthesized at 2560x1440 and costs 12.4 to
-18.9 ms of GPU each, on top of about 25 ms for the game's own frame, so the pair cannot fit a 16.67 ms slot and the
-display link holds. [PERFORMANCE.md](PERFORMANCE.md) has the synthesizer's own timings.
+Docked is 2560x1440 with the game's own larger reflection and shadow maps, and the GPU has ten milliseconds of slack in
+every frame. The 22 late frames are the price of a cold cache: two frames built 224 and 193 pipelines, which the next
+run does not pay.
 
-The feel of it is better than those numbers suggest, and that is not a contradiction: the prewarm archive means the first
-race no longer compiles pipelines as it goes, which was the worst of the stutter. The verdict from the seat was the
-smoothest session yet, with the game's own rate a little slow.
+**Frame generation is in the build and off.** It was tried here and presented 38.6 frames a second rather than 60, because
+the synthesized frame costs 12 to 19 ms of GPU at this resolution, on top of 24 for the game's own. `DM_FRAMEGEN=1` turns
+it on, and it may fit at handheld resolution. [PERFORMANCE.md](PERFORMANCE.md) has both runs and the synthesizer's timings.
 
-## The last measured build, 26 November
+## The 26 November build
 
 **51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak footprint**, at handheld 1920x1080.
 
-Three runs, one Grand Prix race each, the caches filling between them:
-
-| | First run, cold | Second run | **Third run** |
+| Measure | First run, cold | Second run | **Third run** |
 |---|---:|---:|---:|
 | Session mean | 42.7 fps | 49.7 fps | **51.6 fps** |
 | After the menus | 41.9 fps | 50.0 fps | **51.3 fps** |

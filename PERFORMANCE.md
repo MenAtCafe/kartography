@@ -12,41 +12,38 @@ every table says which one it used, because they do not subtract from each other
 
 ## The 12 December build
 
-**One run so far.** Same course, one Grand Prix race, docked at 2560x1440 with frame generation on:
+Two runs, one Grand Prix race each, docked at 2560x1440, the second with frame generation switched off and the caches warm:
 
-| | |
-|---|---:|
-| Presented frames | 38.6 a second over 239 s, windows median 36.8, best 58 |
-| Display ticks spent holding | 33% |
-| Frames the game drew | 30 a second, the frame step capped at 2 vsyncs |
-| Frames over 100 ms | 80 |
-| Median long frame | 76.7 ms |
-| Peak footprint | 4.29 GB, median 3.99 |
-| Crashes | 0 |
+| Measure | Frame generation on | **Frame generation off** |
+|---|---:|---:|
+| Presented frames | 38.6 a second | **29.7 a second** |
+| Five-second windows, median | 36.8 | **29.9, from 27 to 35** |
+| Display ticks spent holding | 33% | **11%** |
+| Frames over 100 ms | 80 | **22** |
+| Median GPU time | 15.7 ms | **23.7 ms of a 33.33 ms slot** |
+| Peak footprint | 4.29 GB | **4.19 GB, median 3.83** |
+| Crashes | 0 | 0 |
 
-*Method: display-link sessions, as in the two sections above.*
+*Method: display-link sessions, as in the sections below.*
 
-**Frame generation is the finding, and it is not a happy one on this chip.** The host synthesizes the halfway frame at
-2560x1440 and logs what that costs: p50 12.4 to 18.9 ms of GPU per generated frame across the run, with a worst case of
-45. The game's own frame already takes about 25 ms of GPU, so a real frame plus a generated one cannot fit a 16.67 ms
-slot, and the display link holds. That is why 30 drawn frames present as 38.6 rather than 60.
+**Frame generation was the finding, and it ships off.** The host synthesizes the halfway frame at 2560x1440 and logs what
+that costs: p50 12.4 to 18.9 ms of GPU per generated frame, worst 45. The game's own frame already takes about 24 ms, so
+a real frame plus a generated one cannot fit a 16.67 ms slot and the display link holds. Thirty drawn frames presented as
+38.6, and 33 percent of the ticks were spent holding.
 
-What the numbers do not capture is how it feels, and the player's verdict on this run was that it is the smoothest this
-machine has been: no major stutter, and the game's own rate slightly slow. Both can be true, because the stutter the
-prewarm archive removed was the worst of it.
+Switched off, the same race is a locked 30: seventeen of eighteen five-second windows measured exactly 30, only 11 percent
+of ticks were held, and the frames over 100 ms fell from 80 to 22. Those 22 are pipeline builds on the first pass: 224 and
+193 pipelines in two frames, at 12.7 and 50.7 seconds, which the next run no longer pays because they are in
+`pso_archive`.
 
-The prewarm archive itself is in and worth 2.1 GB in the bundle: the 897 MB base archive plus 18 prewarm archives of
-17,100 pipelines. The cost shows once, at start, as a 197 ms residency commit adding 1,868 MB.
-
-Two things to try before settling the default, both one line in `env.txt`: `DM_FRAMEGEN=0` at docked, which was a clean
-30 with 7% of ticks held on the November build, and frame generation at handheld 1920x1080, where the synthesizer has 44
-percent of the pixels to work on.
+The prewarm archive is doing the rest. It adds 2.1 GB to the bundle, 897 MB of bases plus 18 prewarm archives of 17,100
+pipelines, and costs one 197 ms residency commit at start.
 ## The last measured build, 26 November
 
 **51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak footprint.** Built on nxnative main of
 26 November, shader chain `3ed4ea8baaaa`.
 
-| | First run, cold | Second run | **Third run** |
+| Measure | First run, cold | Second run | **Third run** |
 |---|---:|---:|---:|
 | Mean, whole session | 42.7 fps | 49.7 fps | **51.6 fps** |
 | Mean, after the menus | 41.9 fps | 50.0 fps | **51.3 fps** |
@@ -70,7 +67,7 @@ lighter on memory: 4.33 GB at the peak against 4.49, with the median down from 4
 **52.2 fps mean over a race session, 49 frames over 100 ms, 4.49 GB peak footprint.** Built on nxnative main of
 18 November, 254 commits on from the build before it, shader chain `7a2020f13431`.
 
-| | First run, the old defaults | Second run | **Third run** |
+| Measure | First run, the old defaults | Second run | **Third run** |
 |---|---:|---:|---:|
 | Mean, whole session | 44.1 fps | 47.2 fps | **52.2 fps** |
 | Mean, after the menus | 42.4 fps | 47.1 fps | **52.6 fps** |
@@ -95,7 +92,7 @@ Each run differs by one setting, and those settings are what the app ships now:
 **58.3 fps mean in a race, at full 1920x1080, with the GPU finishing in 10.5 ms against a 16.67 ms slot.** Built on
 nxnative main `4b10c73f`, shader chain `4b57309b93d2`.
 
-| | First run | Second run | **Third run** |
+| Measure | First run | Second run | **Third run** |
 |---|---:|---:|---:|
 | Race, mean frame time | 21.4 ms | 18.1 ms | **17.2 ms** |
 | That is | 46.7 fps | 55.2 fps | **58.3 fps** |
