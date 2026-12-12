@@ -10,7 +10,38 @@ every table says which one it used, because they do not subtract from each other
 - **Display-link sessions**, a five-second summary at a time, from launch to quit, menus and loading included. Used for
   the 18 and 26 November builds, because it is what the host logs by itself.
 
-## The current build, 26 November
+## The 12 December build
+
+**One run so far.** Same course, one Grand Prix race, docked at 2560x1440 with frame generation on:
+
+| | |
+|---|---:|
+| Presented frames | 38.6 a second over 239 s, windows median 36.8, best 58 |
+| Display ticks spent holding | 33% |
+| Frames the game drew | 30 a second, the frame step capped at 2 vsyncs |
+| Frames over 100 ms | 80 |
+| Median long frame | 76.7 ms |
+| Peak footprint | 4.29 GB, median 3.99 |
+| Crashes | 0 |
+
+*Method: display-link sessions, as in the two sections above.*
+
+**Frame generation is the finding, and it is not a happy one on this chip.** The host synthesizes the halfway frame at
+2560x1440 and logs what that costs: p50 12.4 to 18.9 ms of GPU per generated frame across the run, with a worst case of
+45. The game's own frame already takes about 25 ms of GPU, so a real frame plus a generated one cannot fit a 16.67 ms
+slot, and the display link holds. That is why 30 drawn frames present as 38.6 rather than 60.
+
+What the numbers do not capture is how it feels, and the player's verdict on this run was that it is the smoothest this
+machine has been: no major stutter, and the game's own rate slightly slow. Both can be true, because the stutter the
+prewarm archive removed was the worst of it.
+
+The prewarm archive itself is in and worth 2.1 GB in the bundle: the 897 MB base archive plus 18 prewarm archives of
+17,100 pipelines. The cost shows once, at start, as a 197 ms residency commit adding 1,868 MB.
+
+Two things to try before settling the default, both one line in `env.txt`: `DM_FRAMEGEN=0` at docked, which was a clean
+30 with 7% of ticks held on the November build, and frame generation at handheld 1920x1080, where the synthesizer has 44
+percent of the pixels to work on.
+## The last measured build, 26 November
 
 **51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak footprint.** Built on nxnative main of
 26 November, shader chain `3ed4ea8baaaa`.

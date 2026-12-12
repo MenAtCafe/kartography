@@ -36,14 +36,29 @@ top of it: its profile, the fixes this game needs, a one-command build, and the 
 
 One course, Mario Bros. Circuit, on a MacBook Neo (Apple A18 Pro, 8 GB of unified memory, macOS 27.2).
 
-**The last measured build, 26 November: 51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak
-footprint.**
+**The 12 December build, one race so far: docked at 2560x1440 with 30 frames drawn a second and frame generation on.**
 
-The 12 December build is not measured yet. It carries nxnative main of 12 December, 1,418 commits on, with upstream's own
-key map and clock keeper, and its defaults are console mode, 30 fps and frame generation on. Everything below is the
-26 November build's, the last numbers taken.
+| | |
+|---|---:|
+| Presented frames | 38.6 a second, best window 58 |
+| Frames over 100 ms | 80 |
+| Median long frame | 76.7 ms |
+| Peak footprint | 4.29 GB |
+| Crashes | 0 |
 
-Three runs of this build, one Grand Prix race each, the caches filling between them:
+Frame generation is why it does not present at 60. The half-way frame is synthesized at 2560x1440 and costs 12.4 to
+18.9 ms of GPU each, on top of about 25 ms for the game's own frame, so the pair cannot fit a 16.67 ms slot and the
+display link holds. [PERFORMANCE.md](PERFORMANCE.md) has the synthesizer's own timings.
+
+The feel of it is better than those numbers suggest, and that is not a contradiction: the prewarm archive means the first
+race no longer compiles pipelines as it goes, which was the worst of the stutter. The verdict from the seat was the
+smoothest session yet, with the game's own rate a little slow.
+
+## The last measured build, 26 November
+
+**51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak footprint**, at handheld 1920x1080.
+
+Three runs, one Grand Prix race each, the caches filling between them:
 
 | | First run, cold | Second run | **Third run** |
 |---|---:|---:|---:|
@@ -55,13 +70,10 @@ Three runs of this build, one Grand Prix race each, the caches filling between t
 | Median GPU time | 16.6 ms | 13.0 ms | **13.1 ms** |
 | Peak footprint | 3.88 GB | 4.21 GB | **4.33 GB** |
 
-At full 1920x1080 with MetalFX scaling to the window. The first run's higher GPU time is the cache filling: once the
-pipelines are made, the same scene costs 13.0 ms against 14.3 ms on the 18 November build.
+The first run's higher GPU time is the cache filling: once the pipelines are made, the same scene costs 13.0 ms against
+14.3 ms on the 18 November build. Against that build the third run is level on frame rate, 51.6 against 52.2, and lighter
+on memory, 4.33 GB at the peak against 4.49.
 
-Against that build the third run is 51.6 against 52.2 on the session mean and 52.6 against 53.1 on race windows, level within
-a run's noise. Memory is where the refresh shows: 4.33 GB at the peak against 4.49, and a median of 3.89 against 4.22.
-[PERFORMANCE.md](PERFORMANCE.md) has all three builds' methods, the windows, the stutters, the comparison against the 1.0.0
-dump, and an honest list of what is still unmeasured.
 ## How it works
 
 Three layers, stacked:
