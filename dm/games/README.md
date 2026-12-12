@@ -294,7 +294,7 @@ Run `python3 dm/tools/docs_games.py` after changing `fps_target`, `fps_max`, `pr
 | [MARVEL Cosmic Invasion](010059D020C26000/README.md) | `010059D020C26000` | 1.10 (Mac first mission verified) | 20.5.29 | ParisEngine, FNA / .NET NativeAOT, FMOD | Vulkan | — |
 | [Mario & Luigi: Brothership](01006D0017F7A000/README.md) | `01006D0017F7A000` | 1.0.0 | 12.3.2 | Unreal Engine 4.27.2, Wwise | NVN | 60 fps target, [120 fps option](01006D0017F7A000/README.md#frame-rate) |
 | [Mario Golf: Super Rush](0100C9C00E25C000/README.md) | `0100C9C00E25C000` | 4.0.0 | 11.4.0 | Camelot's engine, NintendoWare | NVN | — |
-| [Mario Kart World](0400C3F00006E000/README.md) | `0400C3F00006E000` | v0, v917504 (Switch 2) | 19.3.3 (Ounce) | Nintendo EPD (sead / agl / gsys, Pia) | NVN2 | [30 fps target](0400C3F00006E000/README.md#frame-rate) |
+| [Mario Kart World](0400C3F00006E000/README.md) | `0400C3F00006E000` | v0, v917504 (Switch 2) | 19.3.3 (Ounce) | Nintendo EPD (sead / agl / gsys, Pia) | NVN2 | [60 fps target](0400C3F00006E000/README.md#frame-rate) |
 | [Mario Tennis Aces](0100BDE00862A000/README.md) | `0100BDE00862A000` | 3.1.1 (Mac Adventure opening checked) | 4.5.0 | Camelot's engine, NintendoWare | NVN | [60 fps target](0100BDE00862A000/README.md#frame-rate) |
 | [Mario Tennis Fever](0400D4201C6EA000/README.md) | `0400D4201C6EA000` | v327680 (Switch 2) | 20.5.17 (Ounce) | Camelot's engine, NintendoWare | NVN2 | — |
 | [Mario Kart 8 Deluxe](0100152000022000/README.md) | `0100152000022000` | 4.0.0, 4.0.1 | 4.4.0 | Nintendo (sead / agl / gsys, NintendoWare, Pia) | NVN | — |

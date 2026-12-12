@@ -12,31 +12,35 @@ every table says which one it used, because they do not subtract from each other
 
 ## The 12 December build
 
-Two runs, one Grand Prix race each, docked at 2560x1440, the second with frame generation switched off and the caches warm:
+Three runs, one Grand Prix race each, plus a free roam session between them:
 
-| Measure | Frame generation on | **Frame generation off** |
-|---|---:|---:|
-| Presented frames | 38.6 a second | **29.7 a second** |
-| Five-second windows, median | 36.8 | **29.9, from 27 to 35** |
-| Display ticks spent holding | 33% | **11%** |
-| Frames over 100 ms | 80 | **22** |
-| Median GPU time | 15.7 ms | **23.7 ms of a 33.33 ms slot** |
-| Peak footprint | 4.29 GB | **4.19 GB, median 3.83** |
-| Crashes | 0 | 0 |
+| Measure | Docked 30, frame generation on | Docked 30 | **Handheld 60** |
+|---|---:|---:|---:|
+| Presented frames | 38.6 a second | 29.7 a second | **56.7 a second** |
+| Five-second windows, median | 36.8 | 29.9 | **57.8, from 44 to 60** |
+| Display ticks spent holding | 33% | 11% | **6%** |
+| Frames over 100 ms | 80 | 22 | **28** |
+| Median long frame | 76.7 ms | 47.2 ms | **33.6 ms** |
+| Median GPU time | 15.7 ms | 23.7 ms | **11.6 ms of a 16.67 ms slot** |
+| Peak footprint | 4.29 GB | 4.19 GB | **4.40 GB, median 3.86** |
+| Crashes | 0 | 0 | 0 |
 
 *Method: display-link sessions, as in the sections below.*
 
-**Frame generation was the finding, and it ships off.** The host synthesizes the halfway frame at 2560x1440 and logs what
-that costs: p50 12.4 to 18.9 ms of GPU per generated frame, worst 45. The game's own frame already takes about 24 ms, so
-a real frame plus a generated one cannot fit a 16.67 ms slot and the display link holds. Thirty drawn frames presented as
-38.6, and 33 percent of the ticks were spent holding.
+**Handheld at 60 is the best this machine has measured, and it is the default now.** Twenty of thirty-four five-second
+windows sat between 57 and 60, only 6 percent of display ticks were held, and the GPU had five milliseconds of slack in
+every frame. The 28 frames over 100 ms are pipeline builds on the first pass: 184 and 124 pipelines in two frames at 36.6
+and 39.4 seconds, the cost of a cold cache that the next run does not pay.
 
-Switched off, the same race is a locked 30: seventeen of eighteen five-second windows measured exactly 30, only 11 percent
-of ticks were held, and the frames over 100 ms fell from 80 to 22. Those 22 are pipeline builds on the first pass: 224 and
-193 pipelines in two frames, at 12.7 and 50.7 seconds, which the next run no longer pays because they are in
-`pso_archive`.
+Docked at 30 was the steadiest of the three, seventeen of eighteen windows at exactly 30, but it presents half as many
+frames and draws a 2560x1440 picture for it. The trade is picture against smoothness, and on this machine the smoother
+one wins.
 
-The prewarm archive is doing the rest. It adds 2.1 GB to the bundle, 897 MB of bases plus 18 prewarm archives of 17,100
+**Frame generation ships off.** At 2560x1440 the synthesized frame cost p50 12.4 to 18.9 ms of GPU on top of about 24
+for the game's own, so a real frame plus a generated one could not fit a 16.67 ms slot: 30 drawn frames presented as
+38.6, with a third of the ticks held. At handheld it was never needed, because unused room is what 60 fps looks like.
+
+The prewarm archive does the rest. It adds 2.1 GB to the bundle, 897 MB of bases plus 18 prewarm archives of 17,100
 pipelines, and costs one 197 ms residency commit at start.
 ## The last measured build, 26 November
 

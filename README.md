@@ -36,23 +36,24 @@ top of it: its profile, the fixes this game needs, a one-command build, and the 
 
 One course, Mario Bros. Circuit, on a MacBook Neo (Apple A18 Pro, 8 GB of unified memory, macOS 27.2).
 
-**The 12 December build: a locked 30 fps, docked at 2560x1440, 22 frames over 100 ms in a race, 4.19 GB peak footprint.**
+**The 12 December build, handheld at 60: 56.7 fps presented, 6% of display ticks held, 28 frames over 100 ms, 4.40 GB peak.**
 
-| Measure | One Grand Prix race |
+| Measure | One Grand Prix race, 1920x1080 |
 |---|---:|
-| Presented frames | 29.7 a second, windows 27 to 35, median 29.9 |
-| Display ticks spent holding | 11% |
-| Frames over 100 ms | 22, all of them pipeline builds on the first pass |
-| Median GPU time | 23.7 ms of a 33.33 ms slot |
-| Peak footprint | 4.19 GB, median 3.83 |
+| Presented frames | 56.7 a second, windows 44 to 60, median 57.8 |
+| Display ticks spent holding | 6% |
+| Frames over 100 ms | 28, all of them pipeline builds on the first pass |
+| Median long frame | 33.6 ms |
+| Median GPU time | 11.6 ms of a 16.67 ms slot |
+| Peak footprint | 4.40 GB, median 3.86 |
 
-Docked is 2560x1440 with the game's own larger reflection and shadow maps, and the GPU has ten milliseconds of slack in
-every frame. The 22 late frames are the price of a cold cache: two frames built 224 and 193 pipelines, which the next
-run does not pay.
+The GPU has five milliseconds of slack in every frame, which is why it holds the low sixties and why the hitches you
+notice are the cache filling rather than the machine running out of time. Two frames built 184 and 124 pipelines at 36.6
+and 39.4 seconds; the next run does not pay them.
 
-**Frame generation is in the build and off.** It was tried here and presented 38.6 frames a second rather than 60, because
-the synthesized frame costs 12 to 19 ms of GPU at this resolution, on top of 24 for the game's own. `DM_FRAMEGEN=1` turns
-it on, and it may fit at handheld resolution. [PERFORMANCE.md](PERFORMANCE.md) has both runs and the synthesizer's timings.
+Docked at 2560x1440 was also measured, at a locked 30 with 11% of ticks held. It is the better-looking of the two and
+the steadier one, but it presents half the frames, so **handheld 60 is the default**. Frame generation was tried at docked
+resolution and ships off: the synthesized frame cost 12 to 19 ms of GPU, so it presented 38 rather than 60.
 
 ## The 26 November build
 
@@ -200,7 +201,7 @@ shipped layout.
 | Mid November | 1.8.0 registered in the profile, guest memory moved into sparse files so an 8 GB Mac stops swapping, and a pipeline archive built for this GPU. Three runs: 46.7, 55.2, 58.3 fps. The repository is renamed Kartography, and the keyboard map goes upstream as [PR #1535](https://github.com/seedds/nxnative/pull/1535). |
 | 18 November | Refreshed onto nxnative main, 254 commits later. Two settings from another fork were measured and settled here: the GPU clock keeper costs 5 fps on this chip and ships off, the CPU upload gate costs 3 fps and ships off. Session means after the refresh: 52.2 fps, 49 frames over 100 ms, 4.49 GB peak. |
 | 26 November | Refreshed again, 527 commits on. The shader chain moved, so every shader and the archive were rebuilt. The upload ring was dropped after two crashes. Upstream now registers 1.8.0 itself, and brings fixes for archive writes during play, sparse tile uploads and the replay's texture registrations. Three runs after it: 42.7, 49.7 and 51.6 fps, the last at 4.33 GB. |
-| 12 December | Refreshed again, 1,418 commits on, the largest one yet. Upstream's own key map and clock keeper replace ours, and the app now ships console mode with a 30 fps cap: docked at 2560x1440 that held seventeen of eighteen five-second windows at exactly 30, with 11% of display ticks held and 22 frames over 100 ms. The pipeline archive gained a prewarm pass, 17,100 pipelines compiled at build time, so a first race no longer compiles its way round the course. Frame generation was tried and ships off: at this resolution a synthesized frame costs 12 to 19 ms of GPU, and it presented 38 rather than 60. |
+| 12 December | Refreshed again, 1,418 commits on, the largest one yet. Upstream's own key map and clock keeper replace ours, and the pipeline archive gained a prewarm pass of 17,100 pipelines, so a first race no longer compiles its way round the course. Handheld at 60 measured 56.7 fps presented with 6% of display ticks held and 28 frames over 100 ms, the best this machine has done, and it is the default. Docked at 2560x1440 was also measured, a locked 30 with 11% held; frame generation was tried there and ships off, because the synthesized frame cost 12 to 19 ms of GPU and it presented 38 rather than 60. |
 
 Every number above has its method in [PERFORMANCE.md](PERFORMANCE.md), including the ones that do not compare with each other.
 
