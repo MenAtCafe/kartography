@@ -36,7 +36,8 @@ top of it: its profile, the fixes this game needs, a one-command build, and the 
 
 One course, Mario Bros. Circuit, on a MacBook Neo (Apple A18 Pro, 8 GB of unified memory, macOS 27.2).
 
-**The 12 December build, one race so far: docked at 2560x1440 with 30 frames drawn a second and frame generation on.**
+**The 12 December build, one race so far: docked at 2560x1440 with 30 frames drawn a second and frame generation on,
+which it no longer ships with.**
 
 | | |
 |---|---:|
@@ -100,9 +101,10 @@ Because the same instruction set is on both ends, nothing simulates a CPU. That 
 - **File-backed uploads on the GPU path.** The CPU deswizzle gate is kept, and the shipped settings leave it off
   (`DM_GUEST_FILE_CPU_UP=0`): worth 3 fps and nearly half the frames over 100 ms.
 - **A render scale stub for the 1.0.0 build**, which scales its 3D resolution table. The 1.8.0 build does not need it.
-- **Docked 30 with frame generation.** The profile asks for console mode and a 30 fps cap, and `env.txt` turns on
-  `DM_FRAMEGEN`: the game draws 30 and the screen shows 60, at 2560x1440, which on this machine is the smoothest
-  configuration measured.
+- **Docked 30, with frame generation available but off.** The profile asks for console mode and a 30 fps cap, which on
+  this machine is the smoothest configuration measured. Frame generation was tried at 2560x1440 and shipped off: the
+  synthesizer costs 12 to 19 ms of GPU per generated frame, so it presented 38 rather than 60. `DM_FRAMEGEN=1` turns it on,
+  and it may fit at handheld resolution.
 - **Two ideas from [no-lag-kart](https://github.com/kingbumi31/no-lag-kart), measured and not kept.** Upstream now has a
   clock keeper of its own; this build sets `DM_GPU_KEEP=0`, because here the work it spins costs more than the clock it
   buys. The upload source ring we ported crashed twice and was removed.
