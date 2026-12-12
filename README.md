@@ -184,6 +184,14 @@ shipped layout.
 
 Every number above has its method in [PERFORMANCE.md](PERFORMANCE.md), including the ones that do not compare with each other.
 
+## Community front ends
+
+Community projects build on nxnative with tools to turn your games into apps for your iPhone, iPad or Mac without the
+command line, and libraries to organize and launch them. They are separate projects: questions and bugs about them go to
+their own pages.
+
+- [NX2Apple](https://github.com/LNPANDY/NX2Apple) — Mac builder with a shared iPhone/iPad game library.
+- [NX Play](https://github.com/varyform/nx-native-wrapper) — Mac library with device installs and save sync.
 ## Credits and license
 
 The engine is [nxnative](https://github.com/seedds/nxnative) by seedds, MIT licensed, and this repository carries that

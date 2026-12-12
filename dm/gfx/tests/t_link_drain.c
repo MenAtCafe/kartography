@@ -22,7 +22,7 @@ static int feed(nvn_link_drain *d, double *now, int n, double period, double age
 
 int main(void) {
     char label[160];
-    const double T30 = 1.0 / 30, T60 = 1.0 / 60, W = 0.00115;
+    const double T30 = 1.0 / 30, T60 = 1.0 / 60, T120 = 1.0 / 120, W = 0.00115;
     nvn_link_drain d = {0}; double now = 100; int at = -1;
 
     // The spare ticks of a queue time
@@ -56,6 +56,27 @@ int main(void) {
     // The 60 Hz link holding frames 33 ms, taken off the acquire's ticks with a standing frame (fixed-rate fullscreen at 30 fps)
     d = (nvn_link_drain){0};
     CHECK(feed(&d, &now, 600, T30, 3 * T60 - W, T60, 2 * T60 - 0.005, 1, NULL) == 2, "two ticks of the 60 Hz link");
+
+    // 120 Hz display link (ProMotion VRR fullscreen at 60/30 fps, room 0 -> plain drain only, never LINK_DRAIN_LATCH)
+    CHECK(nvn_link_drain_spare(T120 - W, T120) == 0, "120 Hz link: one tick less present delay has nothing to spare");
+    CHECK(nvn_link_drain_spare(2 * T120 - W, T120) == 1, "120 Hz link: one held tick of phase shift spares one tick");
+    CHECK(nvn_link_drain_spare(3 * T120 - W, T120) == 2, "120 Hz link: a standing 60 fps frame spares two ticks");
+    CHECK(nvn_link_drain_spare(5 * T120 - W, T120) == 4, "120 Hz link: a standing 30 fps frame spares four ticks");
+    CHECK(nvn_link_drain_spare(T120 + 0.001, T120) == 0, "120 Hz link: a frame within LINK_DRAIN_MARGIN of its tick is not moved");
+    d = (nvn_link_drain){0};
+    CHECK(feed(&d, &now, 600, T60, T120 - W, T120, T60 - 0.004, 1, NULL) == 0 && d.drains == 0, "120 Hz link at 60 fps on time: no drain");
+    d = (nvn_link_drain){0};
+    k = feed(&d, &now, 600, T60, 3 * T120 - W, T120, T60 - 0.004, 1, &at);
+    CHECK(k == 2 && at >= 119 && at <= 121, "120 Hz link at 60 fps with a standing frame: plain drain of two ticks after 2 s");
+    CHECK(feed(&d, &now, 600, T60, T120 - W, T120, T60 - 0.004, 1, NULL) == 0, "120 Hz link at 60 fps after drain: no further drain");
+    d = (nvn_link_drain){0};
+    k = feed(&d, &now, 600, T60, 2 * T120 - W, T120, T60 - 0.004, 1, &at);
+    CHECK(k == 1 && at >= 119 && at <= 121, "120 Hz link at 60 fps shifted by one held tick: plain drain of one tick after 2 s");
+    d = (nvn_link_drain){0};
+    k = feed(&d, &now, 600, T30, 5 * T120 - W, T120, T30 - 0.005, 1, &at);
+    CHECK(k == 4 && at >= 59 && at <= 61, "120 Hz link at 30 fps with a standing frame: plain drain of four ticks after 2 s");
+    d = (nvn_link_drain){0};
+    CHECK(feed(&d, &now, 600, T60, 3 * T120 - W, T120, 0.001, 1, NULL) == 0, "120 Hz link: acquire wait under 2 ms floor does not drain");
 
     // The shortest queue time of the run decides
     d = (nvn_link_drain){0};
@@ -163,6 +184,18 @@ int main(void) {
     nvn_link_drain_next(&d, now += T60, A, T60, B, 1, L, -1, 0);
     nvn_link_drain_next(&d, now += T60, A, T60, B, 1, L, -1, 0);
     CHECK(!d.back && !d.in, "the latch stopping for the frames (room 0) ends the watch without a verdict");
+
+    // Screen slower than the requested 60 Hz link (e.g. 48 Hz / 47.95 Hz): using nvn_link_tick_period prevents false drains on normal single-tick frames
+    const double T48 = nvn_link_tick_period(60, 0, 48, 0), T4795 = 1.0 / 47.95;
+    CHECK(nvn_link_drain_spare(T4795 - W, T60) == 1, "buggy 1/60 tick falsely flags a normal 47.95 Hz single-tick frame as standing");
+    CHECK(nvn_link_drain_spare(T4795 - W, T48) == 0, "actual 1/48 tick leaves a normal 47.95 Hz single-tick frame alone");
+    CHECK(nvn_link_drain_spare(2 * T4795 - W, T48) == 1, "a genuinely standing 47.95 Hz frame still spares one tick");
+    CHECK(nvn_link_latch_spare(2 * T4795 - W, W, 0.010, T4795, T48) == 2, "latch drain on 47.95 Hz counts two ticks for a standing frame, not three");
+    d = (nvn_link_drain){0};
+    CHECK(feed(&d, &now, 300, T4795, T4795 - W, T48, T4795 - 0.004, 1, NULL) == 0 && d.drains == 0, "47.95 Hz on time with actual tick period: no false drain");
+    d = (nvn_link_drain){0};
+    k = feed(&d, &now, 300, T4795, 2 * T4795 - W, T48, T4795 - 0.004, 1, &at);
+    CHECK(k == 1 && at >= 95 && at <= 97, "47.95 Hz with a real standing frame: drains one tick after 2 s");
 
     printf("t_link_drain: %d checks, %d failed\n", checks, failed);
     return failed != 0;
