@@ -51,6 +51,11 @@ The GPU has five milliseconds of slack in every frame, which is why it holds the
 notice are the cache filling rather than the machine running out of time. Two frames built 184 and 124 pipelines at 36.6
 and 39.4 seconds; the next run does not pay them.
 
+That is also why the tables no longer carry a cold run beside a warm one. A race's pipelines are in the prewarm archive,
+so the first race of a build measures like the third; what still compiles is free roam and any area the prewarm list does
+not cover yet. The 26 November table below still separates its runs because that build had no prewarm pass, and its first
+run compiled its way round the course.
+
 Docked at 2560x1440 was also measured, at a locked 30 with 11% of ticks held. It is the better-looking of the two and
 the steadier one, but it presents half the frames, so **handheld 60 is the default**. Frame generation was tried at docked
 resolution and ships off: the synthesized frame cost 12 to 19 ms of GPU, so it presented 38 rather than 60.
@@ -186,12 +191,14 @@ shipped layout.
 - **Scene cuts stall.** A frame costs 350 to 444 ms when 130 to 150 MB of textures arrive at once, such as the cut into a
   race. The worst frame of a session is 704 ms at boot, when the window goes fullscreen.
 - **The present interval flips.** The game switches its interval when it cannot hold 60, and frames of 400 ms and more
-  turn up with no pipeline, no upload and no GPU time inside them.
+  turn up with no pipeline, no upload and no GPU time inside them. Seven times in a 239 second session, against 1,875 on
+  the 26 November build, so the flapping is mostly gone but not zero.
 - **Two diagnostics repeat once per run**, a slow-path texture upload and one texture type mismatch. Neither has cost a
   frame that we can see.
 - **Single player only.** No online and no local wireless.
-- **It gets smoother as you play.** 42.7 fps on the first run of a build and 51.6 on the third, and the difference is the
-  pipeline cache filling, not the machine getting faster.
+- **It gets smoother as you play, except on prewarmed courses.** A race's pipelines are in the archive, so a first race
+  measures like the third. Free roam, and any area the prewarm list has not seen, still compiles on first sight: one free
+  roam session built 215 pipelines inside a single frame, which cost 2.6 seconds once and nothing after.
 
 ## History
 
