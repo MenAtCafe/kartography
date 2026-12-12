@@ -36,7 +36,12 @@ top of it: its profile, the fixes this game needs, a one-command build, and the 
 
 One course, Mario Bros. Circuit, on a MacBook Neo (Apple A18 Pro, 8 GB of unified memory, macOS 27.2).
 
-**The current build, 26 November: 51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak footprint.**
+**The last measured build, 26 November: 51.6 fps mean over a race session, 71 frames over 100 ms, 4.33 GB peak
+footprint.**
+
+The 12 December build is not measured yet. It carries nxnative main of 12 December, 1,418 commits on, with upstream's own
+key map and clock keeper, and its defaults are console mode, 30 fps and frame generation on. Everything below is the
+26 November build's, the last numbers taken.
 
 Three runs of this build, one Grand Prix race each, the caches filling between them:
 
@@ -72,10 +77,10 @@ Because the same instruction set is on both ends, nothing simulates a CPU. That 
 
 ## What this repository adds
 
-- **A keyboard map.** `DM_KBD_MAP` and nothing hardcoded: 25 actions, one line, and 44 checks behind it. Proposed
-  upstream as [PR #1535](https://github.com/seedds/nxnative/pull/1535); upstream closed it in favour of
-  [PR #3141](https://github.com/seedds/nxnative/pull/3141), a general controls file, so the map stays here until that
-  lands.
+- **A keyboard layout for upstream's key map.** The idea went up as [PR #1535](https://github.com/seedds/nxnative/pull/1535);
+  upstream closed it in favour of its own `DM_KEYMAP` (`input_map.h`), which does the same job better, so this
+  repository's copy is gone and `env.txt` ships a layout for theirs: C X V Z as A B X Y, IJKL camera, WASD left stick,
+  space to shake.
 - **1.8.0 as the package.** Upstream registers the build now too; this profile packs 1.8.0 unless you say otherwise, and
   the 1.0.0 dump is kept for comparison.
 - **Guest memory in files.** The guest block lives in sparse, unlinked 1 GB files, out of the footprint: 3.9 to 4.3 GB
@@ -83,9 +88,12 @@ Because the same instruction set is on both ends, nothing simulates a CPU. That 
 - **File-backed uploads on the GPU path.** The CPU deswizzle gate is kept, and the shipped settings leave it off
   (`DM_GUEST_FILE_CPU_UP=0`): worth 3 fps and nearly half the frames over 100 ms.
 - **A render scale stub for the 1.0.0 build**, which scales its 3D resolution table. The 1.8.0 build does not need it.
-- **Two ideas from [no-lag-kart](https://github.com/kingbumi31/no-lag-kart), measured and not kept.** A GPU clock keeper,
-  which gains on a 16 GB M2 Pro and costs 5 fps here, so the profile sets `gpu_keep off`; and an upload source ring,
-  which crashed twice and was removed rather than shipped switched off.
+- **Docked 30 with frame generation.** The profile asks for console mode and a 30 fps cap, and `env.txt` turns on
+  `DM_FRAMEGEN`: the game draws 30 and the screen shows 60, at 2560x1440, which on this machine is the smoothest
+  configuration measured.
+- **Two ideas from [no-lag-kart](https://github.com/kingbumi31/no-lag-kart), measured and not kept.** Upstream now has a
+  clock keeper of its own; this build sets `DM_GPU_KEEP=0`, because here the work it spins costs more than the clock it
+  buys. The upload source ring we ported crashed twice and was removed.
 - **A pipeline archive built at build time** for this Mac's GPU, 919 MB, so a first race opens compiled pipelines
   instead of making them.
 - **One-command build and play**, with the settings, the icon and the seal handling baked in.
